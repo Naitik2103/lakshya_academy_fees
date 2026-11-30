@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Build outputs
+dist/
+build/
+client/dist/
+server/dist/
+*.tsbuildinfo
+
+# Environment files (keep .env.example templates)
+.env
+.env.local
+.env.*.local
+!.env.example
+!client/.env.example
+!server/.env.example
+
+# Local Postgres cluster, logs, uploads, and backups
+.pgdata/
+*.log
+coverage/
+uploads/
+backups/
+*.bak
+lakshya-backup-*.json
+
+# Deployment & IDE artifacts
+.vercel/
+.DS_Store
+Thumbs.db

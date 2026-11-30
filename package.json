@@ -1,0 +1,19 @@
+{
+  "name": "lakshya-academy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lakshya Academy Management & Fee Management System",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c blue,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "db:generate": "npm --prefix server run db:generate",
+    "db:migrate": "npm --prefix server run db:migrate",
+    "db:push": "npm --prefix server run db:push",
+    "db:seed": "npm --prefix server run db:seed",
+    "test": "npm --prefix server test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
