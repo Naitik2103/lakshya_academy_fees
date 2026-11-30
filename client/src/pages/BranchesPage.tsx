@@ -67,7 +67,7 @@ export function BranchesPage() {
     fullName: '',
     email: '',
     mobile: '',
-    password: 'Password@123',
+    password: '',
   });
 
   const loadBranches = () => {
@@ -139,7 +139,7 @@ export function BranchesPage() {
       });
       toast({ title: 'Branch Admin assigned', variant: 'success' });
       setAdminModalBranch(null);
-      setAdminForm({ fullName: '', email: '', mobile: '', password: 'Password@123' });
+      setAdminForm({ fullName: '', email: '', mobile: '', password: '' });
       loadBranches();
     } catch (err) {
       toast({ title: 'Assignment failed', description: (err as Error).message, variant: 'error' });

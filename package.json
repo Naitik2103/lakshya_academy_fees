@@ -11,6 +11,7 @@
     "db:migrate": "npm --prefix server run db:migrate",
     "db:push": "npm --prefix server run db:push",
     "db:seed": "npm --prefix server run db:seed",
+    "bootstrap:admin": "npm --prefix server run bootstrap:admin",
     "test": "npm --prefix server test"
   },
   "devDependencies": {

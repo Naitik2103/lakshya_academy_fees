@@ -7,6 +7,7 @@ import { requireRoles, resolveBranchFilter } from '../middleware/rbac.js';
 import { validateBody } from '../middleware/validate.js';
 import { recordAuditLog } from '../services/auditLog.js';
 import { createRouter } from '../utils/createRouter.js';
+import { generateTemporaryPassword } from '../utils/password.js';
 
 const router = createRouter();
 
@@ -83,7 +84,8 @@ router.post(
     }
 
     const role = await prisma.role.findUniqueOrThrow({ where: { name: RoleType.TEACHER } });
-    const passwordHash = await bcrypt.hash('Password@123', 10);
+    const tempPassword = generateTemporaryPassword();
+    const passwordHash = await bcrypt.hash(tempPassword, 10);
     const count = await prisma.teacher.count();
     const employeeCode = `TCH-${String(count + 1).padStart(3, '0')}`;
 
@@ -140,7 +142,7 @@ router.post(
       ipAddress: req.ip,
     });
 
-    res.status(201).json(teacher);
+    res.status(201).json({ ...teacher, temporaryPassword: tempPassword });
   }
 );
 

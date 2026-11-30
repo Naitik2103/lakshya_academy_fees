@@ -4,7 +4,12 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Seeding Lakshya Academy database...');
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'true') {
+    throw new Error(
+      'Demo seed script cannot run in production. Use `npm run bootstrap:admin` for initial production Super Admin setup.'
+    );
+  }
+  console.log('Seeding Lakshya Academy development database...');
 
   // Clean existing data in dependency order
   await prisma.activityLog.deleteMany();

@@ -231,30 +231,32 @@ export function LoginPage() {
             </Button>
           </form>
 
-          {/* Role Access Quick Fill (for testing seeded roles) */}
-          <div className="rounded-xl border border-[#E5E9F0] bg-white p-4 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                Campus Role Credentials
-              </p>
-              <span className="text-[11px] font-mono text-[#64748B]">Pass: Password@123</span>
+          {/* Role Access Quick Fill (local development only; never rendered in production builds) */}
+          {import.meta.env.DEV && (
+            <div className="rounded-xl border border-[#E5E9F0] bg-white p-4 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  Campus Role Credentials
+                </p>
+                <span className="text-[11px] font-mono text-[#64748B]">Dev Seed Only</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {DEMO_ACCOUNTS.map((acc) => (
+                  <button
+                    key={acc.label}
+                    type="button"
+                    onClick={() => {
+                      setIdentifier(acc.email);
+                      setPassword('Password@123');
+                    }}
+                    className="rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-2.5 py-1 text-xs font-medium text-[#142B4A] hover:border-[#3157C8] hover:bg-[#EEF3FF] hover:text-[#3157C8] transition-colors cursor-pointer"
+                  >
+                    {acc.label}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-1.5">
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.label}
-                  type="button"
-                  onClick={() => {
-                    setIdentifier(acc.email);
-                    setPassword('Password@123');
-                  }}
-                  className="rounded-md border border-[#E2E8F0] bg-[#FAFBFD] px-2.5 py-1 text-xs font-medium text-[#142B4A] hover:border-[#3157C8] hover:bg-[#EEF3FF] hover:text-[#3157C8] transition-colors cursor-pointer"
-                >
-                  {acc.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          )}
         </motion.div>
       </div>
 

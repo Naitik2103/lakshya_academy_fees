@@ -7,6 +7,7 @@ import { requireRoles } from '../middleware/rbac.js';
 import { validateBody } from '../middleware/validate.js';
 import { recordAuditLog } from '../services/auditLog.js';
 import { createRouter } from '../utils/createRouter.js';
+import { generateTemporaryPassword } from '../utils/password.js';
 
 const router = createRouter();
 
@@ -268,7 +269,8 @@ router.post(
     }
 
     const role = await prisma.role.findUniqueOrThrow({ where: { name: RoleType.BRANCH_ADMIN } });
-    const passwordHash = await bcrypt.hash(body.password || 'Password@123', 10);
+    const rawPassword = body.password?.trim() || generateTemporaryPassword();
+    const passwordHash = await bcrypt.hash(rawPassword, 10);
 
     const user = await prisma.user.create({
       data: {
@@ -295,7 +297,10 @@ router.post(
       ipAddress: req.ip,
     });
 
-    res.status(201).json(user);
+    res.status(201).json({
+      ...user,
+      ...(body.password ? {} : { temporaryPassword: rawPassword }),
+    });
   }
 );
 

@@ -10,6 +10,7 @@ import { validateBody } from '../middleware/validate.js';
 import { recordAuditLog } from '../services/auditLog.js';
 import { computeFeeLedger } from '../services/feeCalculator.js';
 import { createRouter } from '../utils/createRouter.js';
+import { generateTemporaryPassword } from '../utils/password.js';
 
 const router = createRouter();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
@@ -230,7 +231,6 @@ router.post(
     }
 
     const studentRole = await prisma.role.findUniqueOrThrow({ where: { name: RoleType.STUDENT } });
-    const defaultPasswordHash = await bcrypt.hash('Password@123', 10);
     let importedCount = 0;
     const errors: string[] = [];
 
@@ -247,6 +247,7 @@ router.post(
       const email = String(r['Email'] || r['email'] || `${studentCode.toLowerCase()}@student.lakshya.edu.in`).trim();
       const totalFee = Number(r['Total Fees'] || r['totalCourseFees'] || 68000);
       const discount = Number(r['Discount'] || r['discount'] || 0);
+      const tempPasswordHash = await bcrypt.hash(generateTemporaryPassword(), 10);
 
       try {
         await prisma.$transaction(async (tx) => {
@@ -258,7 +259,7 @@ router.post(
                 email,
                 mobile,
                 fullName,
-                passwordHash: defaultPasswordHash,
+                passwordHash: tempPasswordHash,
                 roleId: studentRole.id,
                 roleType: RoleType.STUDENT,
                 branchId: defaultBranchId,
@@ -395,7 +396,9 @@ router.post(
 
     const studentRole = await prisma.role.findUniqueOrThrow({ where: { name: RoleType.STUDENT } });
     const parentRole = await prisma.role.findUniqueOrThrow({ where: { name: RoleType.PARENT } });
-    const defaultPasswordHash = await bcrypt.hash('Password@123', 10);
+    const studentTempPassword = generateTemporaryPassword();
+    const studentPasswordHash = await bcrypt.hash(studentTempPassword, 10);
+    const parentPasswordHash = await bcrypt.hash(generateTemporaryPassword(), 10);
 
     const course = await prisma.course.findUniqueOrThrow({ where: { id: body.courseId } });
     const studentEmail = body.email?.trim() || `${studentCode.toLowerCase()}@student.lakshya.edu.in`;
@@ -408,7 +411,7 @@ router.post(
           mobile: body.mobile,
           fullName: body.fullName,
           avatarUrl: body.avatarUrl ?? null,
-          passwordHash: defaultPasswordHash,
+          passwordHash: studentPasswordHash,
           roleId: studentRole.id,
           roleType: RoleType.STUDENT,
           branchId,
@@ -449,7 +452,7 @@ router.post(
                 email: body.parentEmail,
                 mobile: body.parentMobile,
                 fullName: body.parentName,
-                passwordHash: defaultPasswordHash,
+                passwordHash: parentPasswordHash,
                 roleId: parentRole.id,
                 roleType: RoleType.PARENT,
                 branchId,
@@ -520,7 +523,7 @@ router.post(
       ipAddress: req.ip,
     });
 
-    res.status(201).json(created);
+    res.status(201).json({ ...created, temporaryPassword: studentTempPassword });
   }
 );
 

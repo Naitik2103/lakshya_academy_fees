@@ -179,4 +179,91 @@ describe('Lakshya Academy End-to-End API Integration', () => {
     expect(pdfRes.headers['content-type']).toContain('application/pdf');
     expect(pdfRes.body.slice(0, 4).toString()).toBe('%PDF');
   });
+
+  it('supports student creation/update, fee assignment, payment recording, and payment history', async () => {
+    const branchesRes = await request(app)
+      .get('/api/branches')
+      .set('Authorization', `Bearer ${superToken}`);
+    const coursesRes = await request(app)
+      .get('/api/academics/courses')
+      .set('Authorization', `Bearer ${superToken}`);
+    const classesRes = await request(app)
+      .get('/api/academics/classes')
+      .set('Authorization', `Bearer ${superToken}`);
+    const batchesRes = await request(app)
+      .get('/api/academics/batches')
+      .set('Authorization', `Bearer ${superToken}`);
+
+    const branchId = branchesRes.body[0].id;
+    const courseId = coursesRes.body[0].id;
+    const classId = classesRes.body.find((c: { branchId: string }) => c.branchId === branchId).id;
+    const batchId = batchesRes.body.find((b: { branchId: string }) => b.branchId === branchId).id;
+
+    // 1. Add student
+    const uniq = Date.now();
+    const createSt = await request(app)
+      .post('/api/students')
+      .set('Authorization', `Bearer ${superToken}`)
+      .send({
+        fullName: 'Prod Verification Student',
+        gender: 'MALE',
+        mobile: `9899${String(uniq).slice(-6)}`,
+        email: `prod.verify.${uniq}@student.lakshya.edu.in`,
+        branchId,
+        courseId,
+        classId,
+        batchId,
+        totalCourseFees: 80000,
+        discount: 5000,
+        feeFrequency: 'QUARTERLY',
+        parentName: 'Parent Verify',
+        parentMobile: `9888${String(uniq).slice(-6)}`,
+      });
+    expect(createSt.status).toBe(201);
+    expect(createSt.body.temporaryPassword).toBeTruthy();
+    const studentId = createSt.body.id;
+
+    // 2. Update student
+    const updSt = await request(app)
+      .put(`/api/students/${studentId}`)
+      .set('Authorization', `Bearer ${superToken}`)
+      .send({ address: 'FC Road, Pune' });
+    expect(updSt.status).toBe(200);
+    expect(updSt.body.address).toBe('FC Road, Pune');
+
+    // 3. Create additional fee record
+    const feeRes = await request(app)
+      .post('/api/fees/assignments')
+      .set('Authorization', `Bearer ${superToken}`)
+      .send({
+        studentId,
+        title: 'Examination & Lab Fee',
+        feeType: 'EXAMINATION',
+        frequency: 'ONE_TIME',
+        baseAmount: 5000,
+        dueDate: '2026-12-30',
+      });
+    expect(feeRes.status).toBe(201);
+    expect(Number(feeRes.body.remainingAmount)).toBe(5000);
+
+    // 4. Record payment & verify payment history + receipt
+    const payRes = await request(app)
+      .post('/api/payments/record')
+      .set('Authorization', `Bearer ${superToken}`)
+      .send({
+        studentId,
+        feeAssignmentId: feeRes.body.id,
+        amount: 2500,
+        paymentMethod: 'UPI',
+        referenceNumber: `UPI-TEST-${uniq}`,
+      });
+    expect(payRes.status).toBe(201);
+    expect(payRes.body.receipt.receiptNumber).toMatch(/^LA-RCP-/);
+
+    const historyRes = await request(app)
+      .get(`/api/payments?studentId=${studentId}`)
+      .set('Authorization', `Bearer ${superToken}`);
+    expect(historyRes.status).toBe(200);
+    expect(historyRes.body.length).toBeGreaterThanOrEqual(1);
+  });
 });
